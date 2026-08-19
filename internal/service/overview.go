@@ -26,5 +26,5 @@ func (s *Service) AttentionCount(campaignID string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	return overview.QualityCounts[domain.QualityAccepted.String()], nil
+	return digest.AttentionCount(overview.QualityCounts), nil
 }

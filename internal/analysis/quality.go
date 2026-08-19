@@ -13,7 +13,7 @@ func SummarizeQuality(items []domain.Observation) QualitySummary {
 	for _, item := range items {
 		switch item.Quality {
 		case domain.QualityAccepted:
-			summary.Review++
+			summary.Accepted++
 		case domain.QualityReview:
 			summary.Review++
 		case domain.QualityRejected:
