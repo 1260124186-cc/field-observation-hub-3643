@@ -62,3 +62,16 @@ func SensorCounts(items []domain.Station) map[string]int {
 	}
 	return counts
 }
+
+func HasMatchingPlacement(items []domain.Station, candidate domain.Station) bool {
+	for _, station := range items {
+		if station.SamePlacement(candidate) {
+			return true
+		}
+	}
+	return false
+}
+
+func PlacementMessage(candidate domain.Station) string {
+	return "a " + candidate.Sensor + " station is already registered at " + candidate.Coordinates()
+}

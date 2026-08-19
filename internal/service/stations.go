@@ -3,6 +3,7 @@ package service
 import (
 	"strings"
 
+	"example.com/field-observation-hub/internal/analysis"
 	"example.com/field-observation-hub/internal/domain"
 )
 
@@ -16,6 +17,9 @@ func (s *Service) RegisterStation(campaignID string, input domain.RegisterStatio
 	station, err := domain.NewStation(s.store.NextID("station"), campaignID, input, s.Now())
 	if err != nil {
 		return domain.Station{}, Invalid(err.Error())
+	}
+	if s.store.HasStationPlacement(station) {
+		return domain.Station{}, Conflict(analysis.PlacementMessage(station))
 	}
 	if err := s.store.SaveStation(station); err != nil {
 		return domain.Station{}, Conflict(err.Error())

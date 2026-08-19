@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"sort"
 
+	"example.com/field-observation-hub/internal/analysis"
 	"example.com/field-observation-hub/internal/domain"
 )
 
@@ -44,6 +45,10 @@ func (m *Memory) StationsForCampaign(campaignID string) []domain.Station {
 	}
 	sort.Slice(items, func(i, j int) bool { return items[i].Name < items[j].Name })
 	return items
+}
+
+func (m *Memory) HasStationPlacement(candidate domain.Station) bool {
+	return analysis.HasMatchingPlacement(m.StationsForCampaign(candidate.CampaignID), candidate)
 }
 
 func (m *Memory) SetStationEnabled(id string, enabled bool) error {

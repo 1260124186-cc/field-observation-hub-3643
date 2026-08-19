@@ -38,3 +38,11 @@ func (s Station) CanAcceptObservations() error {
 func (s Station) Coordinates() string {
 	return fmt.Sprintf("%.5f,%.5f", s.Latitude, s.Longitude)
 }
+
+func (s Station) SamePlacement(other Station) bool {
+	return s.CampaignID == other.CampaignID && s.Sensor == other.Sensor && math.Abs(s.Latitude-other.Latitude) < 0.00001 && math.Abs(s.Longitude-other.Longitude) < 0.00001
+}
+
+func (s Station) PlacementKey() string {
+	return s.CampaignID + "@" + s.Sensor + "@" + s.Coordinates()
+}
