@@ -19,6 +19,11 @@ func NewObservation(id, stationID string, input SubmitObservationInput, campaign
 	if !campaign.Includes(captured) {
 		return Observation{}, fmt.Errorf("capture time is outside campaign window")
 	}
+	// 常规白天巡测仅接受 05:00-20:59 UTC 的现场读数，夜间数据需走单独流程
+	hour := captured.Hour()
+	if hour < 5 || hour >= 21 {
+		return Observation{}, fmt.Errorf("capture time must be between 05:00 and 20:59 UTC")
+	}
 	if math.IsNaN(input.Value) || math.IsInf(input.Value, 0) {
 		return Observation{}, fmt.Errorf("measurement value must be finite")
 	}
