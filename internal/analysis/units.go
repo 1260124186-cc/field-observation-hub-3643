@@ -56,4 +56,9 @@ func DisplayUnit(unit string) string {
 
 func Compatible(left, right string) bool { return CanonicalUnit(left) == CanonicalUnit(right) }
 
+func IsKnownUnit(unit string) bool {
+	_, known := KnownUnit(unit)
+	return known
+}
+
 func UnitNames() []string { return []string{"celsius", "ph", "meters", "microsiemens"} }

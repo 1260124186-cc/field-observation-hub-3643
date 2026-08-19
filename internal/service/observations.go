@@ -22,6 +22,9 @@ func (s *Service) SubmitObservation(stationID string, input domain.SubmitObserva
 	if err := station.CanAcceptObservations(); err != nil {
 		return domain.Observation{}, domain.DailyDigest{}, Conflict(err.Error())
 	}
+	if err := analysis.ValidateProtocolSubmission(station.SensorKey(), input.Unit, input.Tags); err != nil {
+		return domain.Observation{}, domain.DailyDigest{}, Invalid(err.Error())
+	}
 	campaign, err := s.Campaign(station.CampaignID)
 	if err != nil {
 		return domain.Observation{}, domain.DailyDigest{}, err

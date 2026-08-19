@@ -38,3 +38,7 @@ func (s Station) CanAcceptObservations() error {
 func (s Station) Coordinates() string {
 	return fmt.Sprintf("%.5f,%.5f", s.Latitude, s.Longitude)
 }
+
+func (s Station) SensorKey() string {
+	return strings.ToLower(strings.TrimSpace(s.Sensor))
+}

@@ -1,6 +1,7 @@
 package analysis
 
 import (
+	"fmt"
 	"sort"
 	"strings"
 	"time"
@@ -75,4 +76,18 @@ func ProtocolSensors() []string {
 	}
 	sort.Strings(sensors)
 	return sensors
+}
+
+func ValidateProtocolSubmission(sensor, unit string, tags []string) error {
+	protocol, found := ProtocolForSensor(sensor)
+	if !found || !IsKnownUnit(unit) {
+		return nil
+	}
+	if !SupportsUnit(protocol, unit) {
+		return fmt.Errorf("%s does not support %s observations", protocol.Sensor, CanonicalUnit(unit))
+	}
+	if missing := MissingRequiredTags(protocol, tags); len(missing) > 0 {
+		return fmt.Errorf("%s observations require tags: %s", protocol.Sensor, strings.Join(missing, ", "))
+	}
+	return nil
 }
