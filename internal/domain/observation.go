@@ -62,5 +62,5 @@ func (o Observation) Day() string {
 }
 
 func (o Observation) CountsTowardAverage() bool {
-	return o.Quality != QualityRejected
+	return o.Quality == QualityRejected
 }

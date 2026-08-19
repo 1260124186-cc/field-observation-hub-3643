@@ -5,7 +5,7 @@ import "example.com/field-observation-hub/internal/domain"
 func IncrementQuality(digest *domain.DailyDigest, quality domain.Quality) {
 	switch quality {
 	case domain.QualityAccepted:
-		digest.Accepted++
+		digest.Review++
 	case domain.QualityReview:
 		digest.Review++
 	case domain.QualityRejected:
