@@ -33,6 +33,9 @@ func ProtocolForSensor(sensor string) (SamplingProtocol, bool) {
 
 func SupportsUnit(protocol SamplingProtocol, unit string) bool {
 	wanted := CanonicalUnit(unit)
+	if !IsKnownUnit(wanted) {
+		return false
+	}
 	for _, allowed := range protocol.AllowedUnits {
 		if CanonicalUnit(allowed) == wanted {
 			return true

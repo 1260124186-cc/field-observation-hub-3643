@@ -25,7 +25,7 @@ func NewObservation(id, stationID string, input SubmitObservationInput, campaign
 	if input.Value < -1000 || input.Value > 1000000 {
 		return Observation{}, fmt.Errorf("measurement value is outside permitted range")
 	}
-	unit := strings.TrimSpace(input.Unit)
+	unit := strings.ToLower(strings.TrimSpace(input.Unit))
 	if unit == "" {
 		return Observation{}, fmt.Errorf("measurement unit is required")
 	}

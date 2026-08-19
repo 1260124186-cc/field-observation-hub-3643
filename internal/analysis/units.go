@@ -29,7 +29,7 @@ func KnownUnit(name string) (UnitRule, bool) {
 func ValidReading(unit string, value float64) error {
 	rule, known := KnownUnit(unit)
 	if !known {
-		return nil
+		return fmt.Errorf("measurement unit %q is not supported", CanonicalUnit(unit))
 	}
 	if value < rule.Minimum || value > rule.Maximum {
 		return fmt.Errorf("%s reading must be within %.2f and %.2f", rule.Name, rule.Minimum, rule.Maximum)
@@ -55,5 +55,10 @@ func DisplayUnit(unit string) string {
 }
 
 func Compatible(left, right string) bool { return CanonicalUnit(left) == CanonicalUnit(right) }
+
+func IsKnownUnit(unit string) bool {
+	_, known := KnownUnit(unit)
+	return known
+}
 
 func UnitNames() []string { return []string{"celsius", "ph", "meters", "microsiemens"} }

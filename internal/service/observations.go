@@ -12,6 +12,7 @@ func (s *Service) SubmitObservation(stationID string, input domain.SubmitObserva
 	if strings.TrimSpace(stationID) == "" {
 		return domain.Observation{}, domain.DailyDigest{}, Invalid("station id is required")
 	}
+	input.Unit = analysis.CanonicalUnit(input.Unit)
 	if err := analysis.ValidReading(input.Unit, input.Value); err != nil {
 		return domain.Observation{}, domain.DailyDigest{}, Invalid(err.Error())
 	}
