@@ -70,6 +70,7 @@ var Operations = []any{
 	ProtocolForSensor,
 	SupportsUnit,
 	MissingRequiredTags,
+	ValidateRequiredTags,
 	MeetsInterval,
 	ProtocolDescription,
 	ProtocolSensors,

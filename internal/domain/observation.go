@@ -64,3 +64,23 @@ func (o Observation) Day() string {
 func (o Observation) CountsTowardAverage() bool {
 	return o.Quality != QualityRejected
 }
+
+func (o Observation) HasTag(wanted string) bool {
+	needle := strings.ToLower(strings.TrimSpace(wanted))
+	for _, tag := range o.Tags {
+		if tag == needle {
+			return true
+		}
+	}
+	return false
+}
+
+func (o Observation) MissingTags(required []string) []string {
+	missing := make([]string, 0)
+	for _, tag := range required {
+		if !o.HasTag(tag) {
+			missing = append(missing, tag)
+		}
+	}
+	return missing
+}

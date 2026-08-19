@@ -1,9 +1,12 @@
 package analysis
 
 import (
+	"fmt"
 	"sort"
 	"strings"
 	"time"
+
+	"example.com/field-observation-hub/internal/domain"
 )
 
 type SamplingProtocol struct {
@@ -54,6 +57,14 @@ func MissingRequiredTags(protocol SamplingProtocol, tags []string) []string {
 	}
 	sort.Strings(missing)
 	return missing
+}
+
+func ValidateRequiredTags(protocol SamplingProtocol, observation domain.Observation) error {
+	missing := observation.MissingTags(protocol.RequiredTags)
+	if len(missing) == 0 {
+		return nil
+	}
+	return fmt.Errorf("%s readings require tags: %s", protocol.Sensor, strings.Join(missing, ", "))
 }
 
 func MeetsInterval(previous, current time.Time, protocol SamplingProtocol) bool {

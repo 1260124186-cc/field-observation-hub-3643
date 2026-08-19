@@ -26,6 +26,12 @@ func (s *Service) SubmitObservation(stationID string, input domain.SubmitObserva
 	if err != nil {
 		return domain.Observation{}, domain.DailyDigest{}, err
 	}
+	if protocol, known := analysis.ProtocolForSensor(station.Sensor); known {
+		candidate := domain.Observation{Tags: domain.NormalizeTags(input.Tags)}
+		if err := analysis.ValidateRequiredTags(protocol, candidate); err != nil {
+			return domain.Observation{}, domain.DailyDigest{}, Invalid(err.Error())
+		}
+	}
 	observation, err := domain.NewObservation(s.store.NextID("observation"), stationID, input, campaign, s.Now())
 	if err != nil {
 		return domain.Observation{}, domain.DailyDigest{}, Invalid(err.Error())
