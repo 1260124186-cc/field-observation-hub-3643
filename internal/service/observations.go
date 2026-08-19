@@ -1,6 +1,7 @@
 package service
 
 import (
+	"fmt"
 	"strings"
 
 	"example.com/field-observation-hub/internal/analysis"
@@ -30,6 +31,9 @@ func (s *Service) SubmitObservation(stationID string, input domain.SubmitObserva
 	if err != nil {
 		return domain.Observation{}, domain.DailyDigest{}, Invalid(err.Error())
 	}
+	if err := validateRequiredTags(station.Sensor, observation.Tags); err != nil {
+		return domain.Observation{}, domain.DailyDigest{}, Invalid(err.Error())
+	}
 	if err := s.store.SaveObservation(observation); err != nil {
 		return domain.Observation{}, domain.DailyDigest{}, Conflict(err.Error())
 	}
@@ -53,4 +57,18 @@ func (s *Service) Digest(stationID, rawDay string) (domain.DailyDigest, error) {
 		return digest, nil
 	}
 	return domain.NewDailyDigest(stationID, domain.DayKey(day), s.Now()), nil
+}
+
+// validateRequiredTags 按站点传感器对应的采样协议校验必填现场标签。
+// 缺少关键现场条件（如 thermistor 的 exposure）的读数不应入库。
+func validateRequiredTags(sensor string, tags []string) error {
+	protocol, ok := analysis.ProtocolForSensor(sensor)
+	if !ok {
+		return nil
+	}
+	missing := analysis.MissingRequiredTags(protocol, tags)
+	if len(missing) == 0 {
+		return nil
+	}
+	return fmt.Errorf("require tags: %s", strings.Join(missing, ", "))
 }
