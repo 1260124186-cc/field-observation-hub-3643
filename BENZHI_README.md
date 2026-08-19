@@ -1,4 +1,4 @@
-# field-observation-hub-3643 Docker 交付说明
+# field-observation-hub__005 Docker 交付说明
 
 ## 项目概览
 - 野外观测协作中心是一个本地 Go HTTP 服务，供研究团队协调生态观测活动、登记监测站点、提交现场测量并查看按日汇总。它使用内存数据存储，适合研究流程演示与接口集成测试。
@@ -20,8 +20,8 @@ go run ./cmd/field-observation-hub
 ## Docker 构建
 
 ```bash
-./build_benzhi_docker.sh field-observation-hub-3643-benzhi linux/amd64
-docker run --rm -it field-observation-hub-3643-benzhi bash
+./build_benzhi_docker.sh field-observation-hub__005-benzhi linux/amd64
+docker run --rm -it field-observation-hub__005-benzhi bash
 ```
 
 ## 环境

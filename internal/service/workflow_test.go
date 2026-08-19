@@ -38,3 +38,34 @@ func TestObservationUpdatesDigestAndOverview(t *testing.T) {
 		t.Fatalf("unexpected overview %#v", overview)
 	}
 }
+
+func TestDisabledStationDoesNotInflateCurrentOverview(t *testing.T) {
+	app := service.NewWithClock(store.NewMemory(), fixedClock{value: time.Date(2026, 8, 8, 10, 0, 0, 0, time.UTC)})
+	campaign, err := app.CreateCampaign(domain.CreateCampaignInput{Theme: "marsh coverage", Lead: "Ren", StartsOn: time.Date(2026, 8, 1, 0, 0, 0, 0, time.UTC), EndsOn: time.Date(2026, 8, 12, 0, 0, 0, 0, time.UTC)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	active, err := app.RegisterStation(campaign.ID, domain.RegisterStationInput{Name: "ridge", Latitude: 18.1, Longitude: 110.2, Sensor: "thermistor"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	paused, err := app.RegisterStation(campaign.ID, domain.RegisterStationInput{Name: "north marsh", Latitude: 18.3, Longitude: 110.4, Sensor: "thermistor"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, stationID := range []string{active.ID, paused.ID} {
+		if _, _, err := app.SubmitObservation(stationID, domain.SubmitObservationInput{CapturedAt: time.Date(2026, 8, 8, 9, 0, 0, 0, time.UTC), Value: 24, Unit: "celsius", Quality: domain.QualityAccepted, Tags: []string{"exposure"}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := app.SetStationEnabled(paused.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	overview, err := app.Overview(campaign.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if overview.StationCount != 1 || overview.ObservationCount != 1 || overview.QualityCounts["accepted"] != 1 {
+		t.Fatalf("disabled station still inflates current overview: %#v", overview)
+	}
+}
