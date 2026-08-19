@@ -1,6 +1,7 @@
 package service
 
 import (
+	"example.com/field-observation-hub/internal/analysis"
 	"example.com/field-observation-hub/internal/digest"
 	"example.com/field-observation-hub/internal/domain"
 )
@@ -12,12 +13,14 @@ func (s *Service) Overview(campaignID string) (domain.CampaignOverview, error) {
 	}
 	stations := s.store.StationsForCampaign(campaignID)
 	observations := s.store.ObservationsForCampaign(campaignID)
+	enabledStations := analysis.EnabledStations(stations)
+	observations = digest.ForStationIDs(observations, analysis.StationIDSet(enabledStations))
 	return domain.CampaignOverview{
 		Campaign:         campaign,
-		StationCount:     len(stations),
+		StationCount:     len(enabledStations),
 		ObservationCount: len(observations),
 		QualityCounts:    digest.QualityMap(observations),
-		Stations:         stations,
+		Stations:         enabledStations,
 	}, nil
 }
 

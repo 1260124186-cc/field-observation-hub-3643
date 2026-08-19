@@ -21,6 +21,16 @@ func QualityMap(observations []domain.Observation) map[string]int {
 	return counts
 }
 
+func ForStationIDs(observations []domain.Observation, stationIDs map[string]struct{}) []domain.Observation {
+	filtered := make([]domain.Observation, 0, len(observations))
+	for _, observation := range observations {
+		if _, found := stationIDs[observation.StationID]; found {
+			filtered = append(filtered, observation)
+		}
+	}
+	return filtered
+}
+
 func AttentionCount(counts map[string]int) int {
 	return counts[domain.QualityReview.String()] + counts[domain.QualityRejected.String()]
 }

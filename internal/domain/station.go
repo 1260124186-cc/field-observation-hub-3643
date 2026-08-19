@@ -29,11 +29,13 @@ func NewStation(id, campaignID string, input RegisterStationInput, now time.Time
 }
 
 func (s Station) CanAcceptObservations() error {
-	if !s.Enabled {
+	if !s.IsEnabled() {
 		return fmt.Errorf("station %s is disabled", s.ID)
 	}
 	return nil
 }
+
+func (s Station) IsEnabled() bool { return s.Enabled }
 
 func (s Station) Coordinates() string {
 	return fmt.Sprintf("%.5f,%.5f", s.Latitude, s.Longitude)

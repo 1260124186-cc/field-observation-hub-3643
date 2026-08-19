@@ -22,7 +22,7 @@ func Profile(station domain.Station) StationProfile {
 func EnabledStations(items []domain.Station) []domain.Station {
 	result := make([]domain.Station, 0)
 	for _, station := range items {
-		if station.Enabled {
+		if station.IsEnabled() {
 			result = append(result, station)
 		}
 	}
@@ -32,11 +32,19 @@ func EnabledStations(items []domain.Station) []domain.Station {
 func DisabledStations(items []domain.Station) []domain.Station {
 	result := make([]domain.Station, 0)
 	for _, station := range items {
-		if !station.Enabled {
+		if !station.IsEnabled() {
 			result = append(result, station)
 		}
 	}
 	return result
+}
+
+func StationIDSet(items []domain.Station) map[string]struct{} {
+	ids := make(map[string]struct{}, len(items))
+	for _, station := range items {
+		ids[station.ID] = struct{}{}
+	}
+	return ids
 }
 
 func DistanceKm(left, right domain.Station) float64 {

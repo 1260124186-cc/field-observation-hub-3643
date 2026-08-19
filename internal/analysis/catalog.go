@@ -30,6 +30,7 @@ var Operations = []any{
 	Profile,
 	EnabledStations,
 	DisabledStations,
+	StationIDSet,
 	DistanceKm,
 	SortStationsByName,
 	SensorCounts,
