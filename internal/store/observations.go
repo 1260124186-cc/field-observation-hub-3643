@@ -3,6 +3,7 @@ package store
 import (
 	"fmt"
 	"sort"
+	"time"
 
 	"example.com/field-observation-hub/internal/domain"
 )
@@ -23,6 +24,15 @@ func (m *Memory) ObservationsForStation(stationID string) []domain.Observation {
 	items := append([]domain.Observation(nil), m.observations[stationID]...)
 	sort.Slice(items, func(i, j int) bool { return items[i].CapturedAt.Before(items[j].CapturedAt) })
 	return items
+}
+
+func (m *Memory) HasObservationAt(stationID string, capturedAt time.Time) bool {
+	for _, item := range m.ObservationsForStation(stationID) {
+		if item.SameCapture(stationID, capturedAt) {
+			return true
+		}
+	}
+	return false
 }
 
 func (m *Memory) ObservationsForCampaign(campaignID string) []domain.Observation {

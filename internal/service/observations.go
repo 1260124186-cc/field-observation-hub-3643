@@ -19,6 +19,9 @@ func (s *Service) SubmitObservation(stationID string, input domain.SubmitObserva
 	if err != nil {
 		return domain.Observation{}, domain.DailyDigest{}, err
 	}
+	if s.store.HasObservationAt(stationID, input.CapturedAt) {
+		return domain.Observation{}, domain.DailyDigest{}, Conflict(analysis.DuplicateCaptureError(stationID, input.CapturedAt).Error())
+	}
 	if err := station.CanAcceptObservations(); err != nil {
 		return domain.Observation{}, domain.DailyDigest{}, Conflict(err.Error())
 	}

@@ -64,3 +64,11 @@ func (o Observation) Day() string {
 func (o Observation) CountsTowardAverage() bool {
 	return o.Quality != QualityRejected
 }
+
+func (o Observation) SameCapture(stationID string, capturedAt time.Time) bool {
+	return o.StationID == stationID && o.CapturedAt.Equal(capturedAt.UTC())
+}
+
+func (o Observation) CaptureKey() string {
+	return o.StationID + "@" + o.CapturedAt.UTC().Format(time.RFC3339Nano)
+}

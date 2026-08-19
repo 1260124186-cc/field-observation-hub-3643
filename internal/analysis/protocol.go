@@ -1,9 +1,12 @@
 package analysis
 
 import (
+	"fmt"
 	"sort"
 	"strings"
 	"time"
+
+	"example.com/field-observation-hub/internal/domain"
 )
 
 type SamplingProtocol struct {
@@ -61,6 +64,19 @@ func MeetsInterval(previous, current time.Time, protocol SamplingProtocol) bool 
 		return true
 	}
 	return current.Sub(previous) >= protocol.MinimumInterval
+}
+
+func DuplicateCapture(items []domain.Observation, stationID string, capturedAt time.Time) bool {
+	for _, item := range items {
+		if item.SameCapture(stationID, capturedAt) {
+			return true
+		}
+	}
+	return false
+}
+
+func DuplicateCaptureError(stationID string, capturedAt time.Time) error {
+	return fmt.Errorf("station %s already has a reading at %s", stationID, capturedAt.UTC().Format(time.RFC3339))
 }
 
 func ProtocolDescription(protocol SamplingProtocol) string {
