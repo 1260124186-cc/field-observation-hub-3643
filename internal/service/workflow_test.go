@@ -38,3 +38,18 @@ func TestObservationUpdatesDigestAndOverview(t *testing.T) {
 		t.Fatalf("unexpected overview %#v", overview)
 	}
 }
+
+func TestUnknownMeasurementUnitIsRejected(t *testing.T) {
+	app := service.NewWithClock(store.NewMemory(), fixedClock{value: time.Date(2026, 8, 7, 10, 0, 0, 0, time.UTC)})
+	campaign, err := app.CreateCampaign(domain.CreateCampaignInput{Theme: "delta conditions", Lead: "Yun", StartsOn: time.Date(2026, 8, 1, 0, 0, 0, 0, time.UTC), EndsOn: time.Date(2026, 8, 10, 0, 0, 0, 0, time.UTC)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	station, err := app.RegisterStation(campaign.ID, domain.RegisterStationInput{Name: "sandbar", Latitude: 17.5, Longitude: 109.6, Sensor: "water probe"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := app.SubmitObservation(station.ID, domain.SubmitObservationInput{CapturedAt: time.Date(2026, 8, 7, 9, 0, 0, 0, time.UTC), Value: 31, Unit: "turbidity-index", Quality: domain.QualityAccepted, Tags: []string{"weather"}}); err == nil {
+		t.Fatal("expected unknown measurement unit to be rejected")
+	}
+}
