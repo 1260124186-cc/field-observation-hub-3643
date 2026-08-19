@@ -61,6 +61,7 @@ func (o Observation) Day() string {
 	return o.CapturedAt.UTC().Format("2006-01-02")
 }
 
+// CountsTowardAverage 报告观测是否参与有效均值；被拒绝观测保留以便审核但不计入
 func (o Observation) CountsTowardAverage() bool {
-	return o.Quality == QualityRejected
+	return o.Quality != QualityRejected
 }

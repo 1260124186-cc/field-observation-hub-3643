@@ -21,10 +21,11 @@ func (s *Service) Overview(campaignID string) (domain.CampaignOverview, error) {
 	}, nil
 }
 
+// AttentionCount 返回待复查与被拒绝观测数量，即需要审核员关注的记录数
 func (s *Service) AttentionCount(campaignID string) (int, error) {
 	overview, err := s.Overview(campaignID)
 	if err != nil {
 		return 0, err
 	}
-	return overview.QualityCounts[domain.QualityAccepted.String()], nil
+	return digest.AttentionCount(overview.QualityCounts), nil
 }
