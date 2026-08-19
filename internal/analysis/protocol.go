@@ -1,9 +1,12 @@
 package analysis
 
 import (
+	"fmt"
 	"sort"
 	"strings"
 	"time"
+
+	"example.com/field-observation-hub/internal/domain"
 )
 
 type SamplingProtocol struct {
@@ -61,6 +64,26 @@ func MeetsInterval(previous, current time.Time, protocol SamplingProtocol) bool 
 		return true
 	}
 	return current.Sub(previous) >= protocol.MinimumInterval
+}
+
+func PreviousCapture(items []domain.Observation, before time.Time) (domain.Observation, bool) {
+	var latest domain.Observation
+	for _, item := range items {
+		if !item.CapturedAt.Before(before) {
+			continue
+		}
+		if latest.CapturedAt.IsZero() || item.CapturedAt.After(latest.CapturedAt) {
+			latest = item
+		}
+	}
+	return latest, !latest.CapturedAt.IsZero()
+}
+
+func IntervalError(previous, current time.Time, protocol SamplingProtocol) error {
+	if MeetsInterval(previous, current, protocol) {
+		return nil
+	}
+	return fmt.Errorf("%s readings must be at least %s apart", protocol.Sensor, protocol.MinimumInterval)
 }
 
 func ProtocolDescription(protocol SamplingProtocol) string {

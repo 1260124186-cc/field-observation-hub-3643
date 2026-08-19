@@ -64,3 +64,11 @@ func (o Observation) Day() string {
 func (o Observation) CountsTowardAverage() bool {
 	return o.Quality != QualityRejected
 }
+
+func (o Observation) CapturedBefore(other time.Time) bool {
+	return o.CapturedAt.Before(other.UTC())
+}
+
+func (o Observation) CapturedAtOrBefore(other time.Time) bool {
+	return !o.CapturedAt.After(other.UTC())
+}
