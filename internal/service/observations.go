@@ -22,6 +22,9 @@ func (s *Service) SubmitObservation(stationID string, input domain.SubmitObserva
 	if err := station.CanAcceptObservations(); err != nil {
 		return domain.Observation{}, domain.DailyDigest{}, Conflict(err.Error())
 	}
+	if err := s.enforceProtocol(station, input); err != nil {
+		return domain.Observation{}, domain.DailyDigest{}, err
+	}
 	campaign, err := s.Campaign(station.CampaignID)
 	if err != nil {
 		return domain.Observation{}, domain.DailyDigest{}, err
@@ -39,6 +42,22 @@ func (s *Service) SubmitObservation(stationID string, input domain.SubmitObserva
 		return domain.Observation{}, domain.DailyDigest{}, Conflict(err.Error())
 	}
 	return observation, daily, nil
+}
+
+// enforceProtocol 按站点传感器的采样协议校验观测单位与必填标签。
+// 未知传感器不绑定协议，保持原有行为，避免影响未登记协议的正常采集。
+func (s *Service) enforceProtocol(station domain.Station, input domain.SubmitObservationInput) error {
+	protocol, ok := analysis.ProtocolForSensor(station.Sensor)
+	if !ok {
+		return nil
+	}
+	if !analysis.SupportsUnit(protocol, input.Unit) {
+		return Invalid(analysis.ProtocolDescription(protocol) + ", received " + analysis.CanonicalUnit(input.Unit))
+	}
+	if missing := analysis.MissingRequiredTags(protocol, input.Tags); len(missing) > 0 {
+		return Invalid("station " + station.ID + " is missing required tags: " + strings.Join(missing, ", "))
+	}
+	return nil
 }
 
 func (s *Service) Digest(stationID, rawDay string) (domain.DailyDigest, error) {
