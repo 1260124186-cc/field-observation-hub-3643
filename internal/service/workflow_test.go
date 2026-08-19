@@ -23,7 +23,7 @@ func TestObservationUpdatesDigestAndOverview(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, digest, err := app.SubmitObservation(station.ID, domain.SubmitObservationInput{CapturedAt: time.Date(2026, 8, 3, 9, 0, 0, 0, time.UTC), Value: 22.5, Unit: "celsius", Quality: domain.QualityAccepted, Tags: []string{"Morning", "Clear"}})
+	_, digest, err := app.SubmitObservation(station.ID, domain.SubmitObservationInput{CapturedAt: time.Date(2026, 8, 3, 9, 0, 0, 0, time.UTC), Value: 22.5, Unit: "celsius", Quality: domain.QualityAccepted, Tags: []string{"Morning", "Clear", "Exposure"}})
 	if err != nil {
 		t.Fatal(err)
 	}
