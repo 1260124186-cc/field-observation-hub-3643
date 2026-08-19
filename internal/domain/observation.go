@@ -62,5 +62,6 @@ func (o Observation) Day() string {
 }
 
 func (o Observation) CountsTowardAverage() bool {
-	return o.Quality != QualityRejected
+	// 只有已确认的观测才进入正式分析；待复查（review）尚未复核，不能与均值、趋势、异常混算。
+	return o.Quality == QualityAccepted
 }
