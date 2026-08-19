@@ -60,19 +60,12 @@ func TestReviewObservationDoesNotAlterFieldAnalysis(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	items := []domain.Observation{}
-	for _, day := range []string{"2026-08-01", "2026-08-02", "2026-08-03", "2026-08-04"} {
-		digest, err := app.Digest(station.ID, day)
-		if err != nil {
-			t.Fatal(err)
-		}
-		_ = digest
+	items := []domain.Observation{
+		{ID: "accepted-1", StationID: station.ID, CapturedAt: time.Date(2026, 8, 1, 9, 0, 0, 0, time.UTC), Value: 20, Quality: domain.QualityAccepted},
+		{ID: "accepted-2", StationID: station.ID, CapturedAt: time.Date(2026, 8, 2, 9, 0, 0, 0, time.UTC), Value: 21, Quality: domain.QualityAccepted},
+		{ID: "accepted-3", StationID: station.ID, CapturedAt: time.Date(2026, 8, 3, 9, 0, 0, 0, time.UTC), Value: 22, Quality: domain.QualityAccepted},
+		{ID: "review", StationID: station.ID, CapturedAt: time.Date(2026, 8, 4, 9, 0, 0, 0, time.UTC), Value: 65, Quality: domain.QualityReview},
 	}
-	// The campaign-level data is observed through the same in-memory service state.
-	items = append(items, domain.Observation{ID: "accepted-1", StationID: station.ID, CapturedAt: time.Date(2026, 8, 1, 9, 0, 0, 0, time.UTC), Value: 20, Quality: domain.QualityAccepted})
-	items = append(items, domain.Observation{ID: "accepted-2", StationID: station.ID, CapturedAt: time.Date(2026, 8, 2, 9, 0, 0, 0, time.UTC), Value: 21, Quality: domain.QualityAccepted})
-	items = append(items, domain.Observation{ID: "accepted-3", StationID: station.ID, CapturedAt: time.Date(2026, 8, 3, 9, 0, 0, 0, time.UTC), Value: 22, Quality: domain.QualityAccepted})
-	items = append(items, domain.Observation{ID: "review", StationID: station.ID, CapturedAt: time.Date(2026, 8, 4, 9, 0, 0, 0, time.UTC), Value: 65, Quality: domain.QualityReview})
 	if got := len(analysis.AcceptedSeries(items)); got != 3 {
 		t.Fatalf("accepted analysis included %d points, want 3", got)
 	}

@@ -64,3 +64,7 @@ func (o Observation) Day() string {
 func (o Observation) CountsTowardAverage() bool {
 	return o.Quality != QualityRejected
 }
+
+func (o Observation) CountsTowardFieldAnalysis() bool {
+	return o.Quality == QualityAccepted
+}

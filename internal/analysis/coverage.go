@@ -18,7 +18,7 @@ func MeasureCoverage(campaign domain.Campaign, items []domain.Observation) Cover
 	windows := DayWindows(campaign.StartsOn, campaign.EndsOn)
 	present := make(map[string]struct{})
 	for _, item := range items {
-		if campaign.Includes(item.CapturedAt) {
+		if campaign.Includes(item.CapturedAt) && item.CountsTowardFieldAnalysis() {
 			present[NewDayWindow(item.CapturedAt).Day] = struct{}{}
 		}
 	}

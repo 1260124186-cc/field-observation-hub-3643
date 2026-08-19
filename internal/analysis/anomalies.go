@@ -61,7 +61,7 @@ func DetectAnomalies(items []domain.Observation, multiplier float64) []Anomaly {
 	limit := deviation * multiplier
 	result := make([]Anomaly, 0)
 	for _, item := range items {
-		if !item.CountsTowardAverage() {
+		if !item.CountsTowardFieldAnalysis() {
 			continue
 		}
 		distance := math.Abs(item.Value - center)

@@ -16,7 +16,7 @@ type SeriesPoint struct {
 func AcceptedSeries(items []domain.Observation) []SeriesPoint {
 	points := make([]SeriesPoint, 0, len(items))
 	for _, item := range items {
-		if item.CountsTowardAverage() {
+		if item.CountsTowardFieldAnalysis() {
 			points = append(points, SeriesPoint{At: item.CapturedAt.UTC(), Value: item.Value})
 		}
 	}
