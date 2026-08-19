@@ -15,6 +15,9 @@ func (s *Service) SubmitObservation(stationID string, input domain.SubmitObserva
 	if err := analysis.ValidReading(input.Unit, input.Value); err != nil {
 		return domain.Observation{}, domain.DailyDigest{}, Invalid(err.Error())
 	}
+	if err := analysis.ValidateCaptureHour(domain.ObservationAt(input.CapturedAt).CapturedAt); err != nil {
+		return domain.Observation{}, domain.DailyDigest{}, Invalid(err.Error())
+	}
 	station, err := s.Station(stationID)
 	if err != nil {
 		return domain.Observation{}, domain.DailyDigest{}, err

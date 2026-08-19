@@ -1,6 +1,7 @@
 package analysis
 
 import (
+	"fmt"
 	"sort"
 	"time"
 )
@@ -55,6 +56,17 @@ func UniqueDays(values []time.Time) []string {
 func IsWorkingHour(value time.Time) bool {
 	hour := value.UTC().Hour()
 	return hour >= 5 && hour <= 20
+}
+
+func ValidateCaptureHour(value time.Time) error {
+	if IsWorkingHour(value) {
+		return nil
+	}
+	return fmt.Errorf("capture time must fall between 05:00 and 20:59 UTC")
+}
+
+func CaptureWindow(value time.Time) DayWindow {
+	return NewDayWindow(value)
 }
 
 func HourBucket(value time.Time) string {

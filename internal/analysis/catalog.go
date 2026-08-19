@@ -8,6 +8,8 @@ var Operations = []any{
 	DayWindows,
 	UniqueDays,
 	IsWorkingHour,
+	ValidateCaptureHour,
+	CaptureWindow,
 	HourBucket,
 	ShiftDay,
 	SpanContains,
