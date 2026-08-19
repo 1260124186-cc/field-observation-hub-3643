@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "name": "field-observation-hub",
+  "summary": "协调野外生态观测活动、站点登记、现场观测和日汇总的本地 Go 服务",
+  "user_roles": ["研究协调员", "现场观察员", "数据审核员"],
+  "entities": ["campaign", "station", "observation", "daily-digest"],
+  "workflows": [
+    {
+      "id": "create-campaign",
+      "name": "建立观测活动",
+      "actor": "研究协调员",
+      "entry": "POST /api/campaigns",
+      "steps": ["校验活动主题与时间窗口", "保存活动并生成编号"],
+      "success": "返回可登记站点的活动信息",
+      "failure": "无效时间范围返回可识别错误",
+      "verification": "HTTP 创建活动后读取活动概览"
+    },
+    {
+      "id": "register-station",
+      "name": "登记监测站点",
+      "actor": "现场观察员",
+      "entry": "POST /api/campaigns/{id}/stations",
+      "steps": ["校验活动存在与坐标", "保存站点和传感器描述"],
+      "success": "返回活动所属站点",
+      "failure": "未知活动或非法坐标返回错误",
+      "verification": "创建活动后登记站点并读取概览"
+    },
+    {
+      "id": "submit-observation",
+      "name": "提交现场观测并形成汇总",
+      "actor": "现场观察员",
+      "entry": "POST /api/stations/{id}/observations",
+      "steps": ["校验采集时间和质量标记", "保存观测并刷新按日汇总"],
+      "success": "返回观测和更新后的汇总",
+      "failure": "超出活动窗口或数值非法时返回错误",
+      "verification": "提交观测后读取站点日汇总"
+    },
+    {
+      "id": "review-overview",
+      "name": "审核活动概览",
+      "actor": "数据审核员",
+      "entry": "GET /api/campaigns/{id}/overview",
+      "steps": ["读取活动及所属站点", "汇总观测数量和质量标记"],
+      "success": "返回审核所需的概览数据",
+      "failure": "未知活动返回错误",
+      "verification": "创建完整活动后读取概览"
+    }
+  ],
+  "module_plan": [
+    {"package": "internal/httpapi", "workflow_ids": ["create-campaign", "register-station", "submit-observation", "review-overview"]},
+    {"package": "internal/service", "workflow_ids": ["create-campaign", "register-station", "submit-observation", "review-overview"]},
+    {"package": "internal/store", "workflow_ids": ["create-campaign", "register-station", "submit-observation", "review-overview"]},
+    {"package": "internal/digest", "workflow_ids": ["submit-observation", "review-overview"]}
+  ],
+  "interfaces": [
+    {"name": "campaign API", "workflow_ids": ["create-campaign", "review-overview"]},
+    {"name": "station API", "workflow_ids": ["register-station"]},
+    {"name": "observation API", "workflow_ids": ["submit-observation"]}
+  ]
+}

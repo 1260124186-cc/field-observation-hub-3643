@@ -1,0 +1,42 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "FIELD_HUB_ADDR=:8094 go run ./cmd/field-observation-hub",
+    "startup_timeout_seconds": 20,
+    "health": {"url": "http://127.0.0.1:8094/healthz", "method": "GET", "status": 200, "contains": "ok"},
+    "api": {"url": "http://127.0.0.1:8094/api/campaigns", "method": "GET", "status": 200, "contains": "campaigns"}
+  },
+  "workflow_checks": [
+    {
+      "workflow_id": "create-campaign",
+      "url": "http://127.0.0.1:8094/api/campaigns",
+      "method": "POST",
+      "body": "{\"theme\":\"wetland survey\",\"lead\":\"Lin\",\"starts_on\":\"2026-08-01T00:00:00Z\",\"ends_on\":\"2026-08-31T00:00:00Z\"}",
+      "status": 201,
+      "contains": "wetland survey"
+    },
+    {
+      "workflow_id": "register-station",
+      "url": "http://127.0.0.1:8094/api/campaigns/campaign-1/stations",
+      "method": "POST",
+      "body": "{\"name\":\"reed-edge\",\"latitude\":31.2,\"longitude\":121.5,\"sensor\":\"water probe\"}",
+      "status": 201,
+      "contains": "reed-edge"
+    },
+    {
+      "workflow_id": "submit-observation",
+      "url": "http://127.0.0.1:8094/api/stations/station-2/observations",
+      "method": "POST",
+      "body": "{\"captured_at\":\"2026-08-12T09:30:00Z\",\"value\":18.4,\"unit\":\"celsius\",\"quality\":\"accepted\",\"tags\":[\"sunny\"],\"notes\":\"calm water\"}",
+      "status": 201,
+      "contains": "observation"
+    },
+    {
+      "workflow_id": "review-overview",
+      "url": "http://127.0.0.1:8094/api/campaigns/campaign-1/overview",
+      "method": "GET",
+      "status": 200,
+      "contains": "station_count"
+    }
+  ]
+}
